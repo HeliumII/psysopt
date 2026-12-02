@@ -1,0 +1,34 @@
+[build-system]
+requires = ["scikit-build-core==0.11.6", "pybind11==3.0.1"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "physopt"
+version = "0.4.0"
+description = "CPU double-precision model verification, differentiable graphs and numerical optimization"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "licenses/**/*"]
+
+[project.scripts]
+physopt-ct = "physopt_apps.ct.model:main"
+physopt-ilt = "physopt_apps.ilt.model:main"
+physopt-mpc = "physopt_apps.mpc.model:main"
+
+[project.optional-dependencies]
+gds = ["gdstk==0.9.61"]
+plots = ["matplotlib==3.10.7"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["python/physopt"]
+build.targets = ["_native", "_app_kernels"]
+install.components = ["python"]
+sdist.exclude = ["/build*/", "/dist/", "/out/", "/.vs/"]
+
+[tool.scikit-build.cmake.define]
+PHYSOPT_BUILD_PYTHON = "ON"
+PHYSOPT_BUILD_C_API = "OFF"
+CMAKE_POSITION_INDEPENDENT_CODE = "ON"

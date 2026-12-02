@@ -1,0 +1,10 @@
+/build*/
+/out/
+/verification-reports/
+/.vs/
+CMakeUserPresets.json
+/.venv/
+/dist/
+__pycache__/
+.pytest_cache/
+*.egg-info/

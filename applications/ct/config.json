@@ -1,0 +1,20 @@
+{
+  "common": {
+    "seed": 42, "holdout_every": 5, "smooth_weight": 18.0,
+    "initial_attenuation": 0.003, "upper_attenuation": 0.1,
+    "gradient_tol": 0.000002, "max_iterations": 400
+  },
+  "smoke": {
+    "volume_shape": [8, 12, 12], "voxel_mm": 2.0, "views": 15,
+    "detector_shape": [16, 22], "detector_pitch_mm": 2.6, "noise_std": 0.002
+  },
+  "benchmark": {
+    "volume_shape": [20, 32, 32], "voxel_mm": 0.75, "views": 40,
+    "detector_shape": [30, 46], "detector_pitch_mm": 1.15, "noise_std": 0.002
+  },
+  "measured": {
+    "scan": "bundled:skull",
+    "sha256": "ad9c82d7f73c9c98f2e757f762bf800eaa4c7984174e60db75431e8f5c80fe0b",
+    "smooth_weight": 90.0, "gradient_tol": 0.00001
+  }
+}

@@ -1,0 +1,13 @@
+PhysOpt native C library
+
+PhysOpt's original implementation is licensed under the Apache License,
+Version 2.0 (SPDX: Apache-2.0). See the accompanying LICENSE file.
+
+The library compiles unmodified Eigen 3.4.0 headers. Source for that version:
+https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+SHA-256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
+See Eigen-3.4.0-README.txt and accompanying upstream license texts.
+
+Builds with PHYSOPT_WITH_LBFGSPP enabled also include LBFGS++ v0.3.0.
+https://github.com/yixuan/LBFGSpp/tree/v0.3.0
+See the accompanying LBFGSpp-MIT.txt for the copyright and permission notice.
