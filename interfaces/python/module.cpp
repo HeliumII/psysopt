@@ -122,5 +122,6 @@ PYBIND11_MODULE(_native, m) {
     bind_models(m);
     bind_graph(m);
     bind_solver(m);
+    bind_constrained(m);
     bind_verifier(m);
 }

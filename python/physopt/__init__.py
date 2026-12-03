@@ -4,7 +4,13 @@ from . import _native
 Result = _native.Result
 VerificationReport = _native.VerificationReport
 ParameterView = _native.ParameterView
-available = _native.available
+def available(method):
+    if method == "sqp":
+        return True
+    if method == "trust-constr":
+        from importlib.util import find_spec
+        return find_spec("scipy") is not None
+    return _native.available(method)
 
 
 class _Hooks:
@@ -158,8 +164,15 @@ class GraphBuilder:
 
 
 def solve(problem, method="gd", *, max_iterations=1000, max_evaluations=10000,
-          gradient_tol=1e-6, preflight=False, cancelled=None):
-    """Solve using gd, lbfgs, or lbfgsb. Inspect Result.status and Result.success."""
+          gradient_tol=1e-6, preflight=False, cancelled=None, **backend_options):
+    """Solve a frozen problem and inspect the returned status and diagnostics."""
+    if method in ("sqp", "trust-constr"):
+        from .constrained import native_sqp, trust_constr
+        backend = native_sqp if method == "sqp" else trust_constr
+        return backend(problem, max_iterations=max_iterations, max_evaluations=max_evaluations,
+                       gradient_tol=gradient_tol, preflight=preflight, cancelled=cancelled, **backend_options)
+    if backend_options:
+        raise TypeError(f"Unsupported options for {method}: {', '.join(backend_options)}")
     return _native.solve(problem._native, method, max_iterations, max_evaluations,
                          gradient_tol, preflight, cancelled)
 

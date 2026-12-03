@@ -123,6 +123,18 @@ void bind_models(py::module_& m) {
             return Problem(std::move(layout),std::move(obj),std::move(constraints));
         }))
         .def_property_readonly("dimension", &Problem::dimension)
+        .def("snapshot", [](const Problem& p) { return p.parameters().snapshot(); })
+        .def_property_readonly("initial", [](const Problem& p) { return array_copy(p.initial()); })
+        .def_property_readonly("has_gradient", &Problem::supports_gradient)
+        .def_property_readonly("has_constraint_jvp", &Problem::supports_constraint_jvp)
+        .def_property_readonly("bounds", [](const Problem& p) {
+            auto x=p.variable_bounds(), c=p.constraint_bounds();
+            return py::make_tuple(array_copy(x.lower()),array_copy(x.upper()),array_copy(c.lower()),array_copy(c.upper()));
+        })
+        .def("frozen_value", [](const Problem& p, py::handle x, const ParameterView& s) {return p.evaluate_objective(vector_input(x),s);})
+        .def("frozen_gradient", [](const Problem& p, py::handle x, const ParameterView& s) {return array_copy(p.evaluate_gradient(vector_input(x),s));})
+        .def("frozen_constraints", [](const Problem& p, py::handle x, const ParameterView& s) {return array_copy(p.evaluate_constraints(vector_input(x),s));})
+        .def("frozen_jvp", [](const Problem& p, py::handle x, const ParameterView& s, py::handle v) {return array_copy(p.evaluate_constraint_jvp(vector_input(x),vector_input(v),s));})
         .def("set_parameter", [](Problem& p, const std::string& name, py::handle v) {
             p.parameters().set(name,vector_input(v));
         })

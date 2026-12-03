@@ -22,6 +22,8 @@ add_library(physopt STATIC
     src/core/problem.cpp
     src/core/solver.cpp
     src/solvers/solve.cpp
+    src/solvers/qp.cpp
+    src/solvers/sqp.cpp
     src/graph/ops.cpp
     src/graph/graph.cpp
     src/objectives/basic_objectives.cpp
@@ -64,3 +66,5 @@ endif()
 if(PHYSOPT_BUILD_PYTHON)
     add_subdirectory(interfaces/python)
 endif()
+
+

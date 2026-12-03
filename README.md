@@ -56,3 +56,12 @@ With a Visual Studio generator on Windows, run the corresponding Release executa
 ## License
 
 PhysOpt is distributed under the Apache License 2.0. The bundled example data and third-party components carry their respective licenses. [Project license](LICENSE) and [third-party notices](licenses/THIRD_PARTY.md).
+
+## Hard constraints
+
+Use `physopt.solve(problem, "sqp")` to solve a small smooth problem with equality or interval constraints. The result reports stationarity, primal and dual feasibility, and complementarity. Install the optional sparse backend to compare the native solver with SciPy and run the material, mask-area and multiple-shooting examples.
+
+```sh
+python -m pip install ".[constrained]"
+python examples/python/hard_constraints.py
+```

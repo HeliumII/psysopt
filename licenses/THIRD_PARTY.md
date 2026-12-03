@@ -16,3 +16,5 @@ The build pins the Eigen and LBFGS++ archive checksums. [Eigen configuration](..
 The Python wheel declares NumPy, with optional Matplotlib and gdstk distributions installed through pip. Anyone redistributing those packages should retain the upstream copyright, license and bundled notices from the corresponding distributions.
 
 PhysOpt’s original implementation is licensed under the Apache License, Version 2.0 (SPDX `Apache-2.0`). See the [project license](../LICENSE).
+
+The optional constrained solver installs SciPy 1.15.3 separately. Its sparse linear algebra and trust-region solver run on the CPU. [SciPy license and bundled components](https://github.com/scipy/scipy/blob/v1.15.3/LICENSE.txt)

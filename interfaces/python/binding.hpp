@@ -38,4 +38,5 @@ inline py::array_t<double> array_copy(const Vector& value, bool readonly = false
 
 void bind_models(py::module_& m);
 void bind_graph(py::module_& m);
+void bind_constrained(py::module_& m);
 } // namespace physopt::python
