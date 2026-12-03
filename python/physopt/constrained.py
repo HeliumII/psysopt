@@ -93,7 +93,8 @@ def trust_constr(problem, *, max_iterations, max_evaluations, gradient_tol, pref
         raise ValueError("Positive tolerance and budgets required")
     if preflight:
         from . import verify
-        if verify(problem,p.initial).status != "PASS":
+        report=verify(problem,p.initial)
+        if report.status != "PASS" or report.parameter_version != snap.version:
             result.status, result.message = "VerificationFailed","Derivative preflight failed"
             return result
 

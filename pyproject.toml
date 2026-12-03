@@ -5,7 +5,7 @@ build-backend = "scikit_build_core.build"
 [project]
 readme = "README.md"
 name = "physopt"
-version = "0.4.0"
+version = "1.0.0rc1"
 description = "CPU double-precision model verification, differentiable graphs and numerical optimization"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23"]
@@ -16,10 +16,12 @@ license-files = ["LICENSE", "licenses/**/*"]
 physopt-ct = "physopt_apps.ct.model:main"
 physopt-ilt = "physopt_apps.ilt.model:main"
 physopt-mpc = "physopt_apps.mpc.model:main"
+physopt-world-model = "physopt_apps.world_model.model:main"
 
 [project.optional-dependencies]
 constrained = ["scipy==1.15.3"]
 cuda = ["cupy-cuda13x==13.6.0"]
+neural = ["torch==2.14.1"]
 gds = ["gdstk==0.9.61"]
 plots = ["matplotlib==3.10.7"]
 

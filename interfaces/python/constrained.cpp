@@ -5,7 +5,7 @@ namespace physopt::python {
 void bind_constrained(py::module_& m) {
     m.def("sqp", [](const Problem& problem, std::size_t iterations, std::size_t budget, double tol,
                    bool preflight, py::object cancelled, py::object warm) {
-        solvers::SolveOptions o;
+        solvers::SqpOptions o;
         o.max_iterations=iterations; o.max_evaluations=budget; o.gradient_tol=tol; o.preflight=preflight;
         if (!cancelled.is_none()) o.cancelled=[&](){py::gil_scoped_acquire gil;return cancelled().cast<bool>();};
         std::optional<solvers::SqpWarmStart> start;

@@ -4,6 +4,8 @@ PhysOpt is a C++17 framework for physics-based optimization with C and Python in
 
 ## Start with Python
 
+This source snapshot is version 1.0.0rc1. The Python package uses the same release identifier, the C ABI is 0.1, and the optimization IR is 0.1.
+
 From the source directory, install PhysOpt with Python 3.10 or later and run the bounded quadratic example. Building from source requires a C++17 compiler and CMake 3.24 or later.
 
 ```sh
@@ -86,3 +88,34 @@ print(result.x, result.fun)
 Run `python examples/workflows/run.py ct --profile measured --output out/ct-flow` for a stage-by-stage reconstruction and independent held-out reprojection. The same command accepts `ilt` and `mpc` with `--profile smoke`. To change the model settings, pass a JSON configuration with `--config`.
 
 To build the optional MATLAB interface, configure CMake with `-DPHYSOPT_BUILD_MATLAB=ON` and `-DMatlab_ROOT_DIR=<installation>`, then build the target `physopt_mex`. In MATLAB, add `interfaces/matlab` and the directory containing the built MEX file to the path, then run [the column-vector example](examples/matlab/bounded_quadratic.m). The optional `physopt.solveIR` wrapper uses the Python SDK selected by MATLAB's `pyenv`.
+
+## Learned models and planning
+
+Use `physopt.neural.NeuralOperator` to freeze a CPU float64 PyTorch module and expose its input derivatives as a PhysOpt operator. The simulation example trains independent and residual transition models on synthetic cart-pole trajectories and compares their bounded control sequences with a nominal analytic model. The recorded results include held-out prediction error, control costs, deadline misses, input violations and model hashes.
+
+```sh
+python examples/python/cem_quadratic.py
+python -m pip install ".[neural]"
+physopt-world-model --seed 42 --output out/world
+```
+
+```mermaid
+flowchart LR
+    Model[Analytic or frozen neural operator] --> Problem
+    IR[Registered JSON graph] --> Problem
+    Problem --> Verify[Derivative checks]
+    Problem --> Solve[Box or constrained solver]
+    Problem --> Plan[Bounded CEM]
+    Solve --> Workflow[Research workflow]
+    Plan --> Workflow
+```
+
+| Component | Release candidate coverage |
+| --- | --- |
+| Windows x64 C++, C ABI and Python | Release builds and installed-package examples verified on CPython 3.10 |
+| CUDA FFT | FP64 forward and adjoint verified on an RTX 2060 SUPER with CuPy 13.6.0 |
+| MATLAB | Synchronous callbacks, gradient verification and IR verified on R2025b for Windows |
+| PyTorch | Frozen CPU float64 models verified with PyTorch 2.14.1 |
+| Linux | Build and runtime verification pending for this candidate |
+
+For a reproducible CPU/GPU comparison, use identical ILT settings and set `backend` to `reference`, `cpu`, or `cuda:0` in the application configuration. The world-model command above fixes the data split, seed, planner budget and simulated plant. These applications are research examples.

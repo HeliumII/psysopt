@@ -20,3 +20,5 @@ PhysOpt’s original implementation is licensed under the Apache License, Versio
 The optional constrained solver installs SciPy 1.15.3 separately. Its sparse linear algebra and trust-region solver run on the CPU. [SciPy license and bundled components](https://github.com/scipy/scipy/blob/v1.15.3/LICENSE.txt)
 
 The optional CUDA FFT backend uses CuPy 13.6.0 (MIT) and the installed NVIDIA CUDA libraries. These are separate installations. [CuPy license](https://github.com/cupy/cupy/blob/v13.6.0/LICENSE)
+
+The optional neural interface uses an independently installed PyTorch 2.14.1 distribution for inference and automatic differentiation. The MATLAB gateway links a user-installed MATLAB runtime. [PyTorch license and component notices](https://github.com/pytorch/pytorch/blob/v2.14.1/LICENSE)

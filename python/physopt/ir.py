@@ -105,7 +105,7 @@ def compile_json(text,*,data_root=None):
         name=identifier(name)
         if name in names: raise ValueError("Duplicate ID "+name)
         names.add(name); return name
-    variables=[]; initial=[]; specs=[]; offset=0
+    variables=[]; initial=[]; specs=[]; shapes={}; offset=0; has_bounds=False
     for d in records(doc["variables"]):
         fields(d,("name","shape","initial"),("lower","upper"))
         name=register(d["name"]); n=shape_size(d["shape"])
@@ -113,6 +113,8 @@ def compile_json(text,*,data_root=None):
         lo=vector(d.get("lower",[None]*n),n,data_root,-np.inf)
         hi=vector(d.get("upper",[None]*n),n,data_root,np.inf)
         if (lo>hi).any() or (x<lo).any() or (x>hi).any(): raise ValueError("Invalid bounds or initial point")
+        has_bounds |= bool(np.isfinite(lo).any() or np.isfinite(hi).any())
+        shapes[name]=tuple(d["shape"])
         specs.append((name,offset,n)); offset+=n
         if offset>MAX_DIM: raise ValueError("Variable dimension budget")
         variables.append(Variable(name,x,shape=d["shape"],bounds=(lo,hi))); initial.extend(x)
@@ -123,6 +125,7 @@ def compile_json(text,*,data_root=None):
     for d in records(doc["parameters"]):
         fields(d,("name","shape","value"))
         name=register(d["name"]); n=shape_size(d["shape"])
+        shapes[name]=tuple(d["shape"])
         params[name]=vector(d["value"],n,data_root); nodes[name]=(graph.parameter(name,n),n)
     pending={}
     for d in records(doc["operators"]):
@@ -143,7 +146,9 @@ def compile_json(text,*,data_root=None):
             if total>131072: raise ValueError("Graph element budget")
             if d["type"]=="subtract":
                 fields(cfg,())
-                if len(parents)!=2 or parents[1][1]!=n: raise ValueError("Subtract input shape mismatch")
+                if len(parents)!=2 or shapes[d["inputs"][0]]!=shapes[d["inputs"][1]]:
+                    raise ValueError("Subtract input shape mismatch")
+                shapes[name]=shapes[d["inputs"][0]]
                 nodes[name]=(graph.apply(ops.subtract(n),[node,parents[1][0]]),n)
             else:
                 if len(parents)!=1: raise ValueError("Expected one input")
@@ -154,6 +159,7 @@ def compile_json(text,*,data_root=None):
                     node=graph.apply(ops.multiply(n),[squares,graph.constant(weights)])
                 else: fields(cfg,())
                 nodes[name]=(graph.apply(ops.sum(n),[node]),1)
+                shapes[name]=(1,)
             del pending[name]
     obj=nodes.get(identifier(doc["objective"]))
     if obj is None or obj[1]!=1: raise ValueError("Expected a scalar objective reference")
@@ -169,6 +175,10 @@ def compile_json(text,*,data_root=None):
     method=opt["type"]
     if method not in ("lbfgsb","lbfgs","gd","sqp","trust-constr") or (constraints and method not in ("sqp","trust-constr")):
         raise ValueError("Solver incompatible with IR capabilities")
+    if method=="lbfgs" and has_bounds:
+        raise ValueError("Unconstrained L-BFGS cannot preserve declared variable bounds")
+    if method in ("sqp","trust-constr") and (offset>128 or sum(op.output_size for op,_,_ in constraints)>256):
+        raise ValueError("This registered IR requires the bounded dense constrained path")
     it=opt.get("max_iterations",1000); tol=opt.get("gradient_tol",1e-6)
     if type(it) is not int or not 1<=it<=10000 or type(tol) not in (int,float) or not math.isfinite(tol) or tol<=0:
         raise ValueError("Invalid solver budget or tolerance")

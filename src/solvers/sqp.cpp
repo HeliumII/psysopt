@@ -44,7 +44,7 @@ KktResidual check(const Iterate& it, const Vector& v, Index ne) {
 
 double KktResidual::maximum() const { return std::max({stationarity,primal,dual,complementarity}); }
 
-SqpResult solve_sqp(const Problem& p,const SolveOptions& o,const SqpWarmStart* warm) {
+SqpResult solve_sqp(const Problem& p,const SqpOptions& o,const SqpWarmStart* warm) {
     SqpResult out;
     const auto snapshot=p.parameters().snapshot();
     out.parameter_version=snapshot.version();
@@ -86,8 +86,11 @@ SqpResult solve_sqp(const Problem& p,const SolveOptions& o,const SqpWarmStart* w
         return it;
     };
     try {
-        if (o.preflight && verification::verify_problem(p,x,{}).summary()!=verification::Status::Pass)
-            return finish(TerminationStatus::VerificationFailed,"Derivative preflight failed");
+        if (o.preflight) {
+            auto report=verification::verify_problem(p,x,{});
+            if (report.summary()!=verification::Status::Pass || report.parameter_version!=snapshot.version())
+                return finish(TerminationStatus::VerificationFailed,"Derivative preflight failed or snapshot changed");
+        }
         Matrix h=Matrix::Identity(n,n);
         auto it=evaluate(x);
         out.initial_violation=violation(it.residual,ne,false);

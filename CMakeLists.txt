@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(PhysOpt VERSION 0.4.0 LANGUAGES CXX)
+project(PhysOpt VERSION 1.0.0 DESCRIPTION "PhysOpt 1.0 release candidate 1" LANGUAGES CXX)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(cmake/Dependencies.cmake)

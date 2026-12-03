@@ -37,6 +37,23 @@ struct SqpWarmStart {
     std::uint64_t parameter_version;
     Vector x, multipliers;
 };
-SqpResult solve_sqp(const Problem& problem, const SolveOptions& options = {},
+struct SqpOptions {
+    SqpOptions() = default;
+    // Keep source compatibility with callers of the original SQP preview.
+    SqpOptions(const SolveOptions& options)
+        : initial(options.initial), max_iterations(options.max_iterations),
+          max_evaluations(options.max_evaluations), gradient_tol(options.gradient_tol),
+          max_linesearch(options.max_linesearch), preflight(options.preflight), cancelled(options.cancelled) {
+        if (options.time_budget || options.observer || options.save_history || options.project_initial)
+            throw std::invalid_argument("SQP does not implement these generic solver options");
+    }
+    std::optional<Vector> initial;
+    std::size_t max_iterations = 1000, max_evaluations = 10000;
+    double gradient_tol = 1e-6;
+    int max_linesearch = 50;
+    bool preflight = false;
+    std::function<bool()> cancelled;
+};
+SqpResult solve_sqp(const Problem& problem, const SqpOptions& options = {},
                     const SqpWarmStart* warm = nullptr);
 } // namespace physopt::solvers
