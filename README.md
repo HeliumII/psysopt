@@ -65,3 +65,7 @@ Use `physopt.solve(problem, "sqp")` to solve a small smooth problem with equalit
 python -m pip install ".[constrained]"
 python examples/python/hard_constraints.py
 ```
+
+## FFT backends
+
+The inverse-lithography model shares FFTs across optical modes on the CPU. To run the same FP64 convolution and its adjoint on an NVIDIA GPU, install `.[cuda]` with compatible CUDA 13 libraries and run `python examples/python/fft_backend.py --device cuda:0`. Host-to-device and device-to-host transfers are explicit. The optimization solver runs on the CPU.

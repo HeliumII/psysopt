@@ -19,6 +19,7 @@ physopt-mpc = "physopt_apps.mpc.model:main"
 
 [project.optional-dependencies]
 constrained = ["scipy==1.15.3"]
+cuda = ["cupy-cuda13x==13.6.0"]
 gds = ["gdstk==0.9.61"]
 plots = ["matplotlib==3.10.7"]
 

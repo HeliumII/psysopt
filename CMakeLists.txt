@@ -54,6 +54,14 @@ target_include_directories(physopt_solver_benchmark PRIVATE "${CMAKE_CURRENT_SOU
 add_executable(physopt_graph_inverse examples/graph_inverse_problem.cpp)
 target_link_libraries(physopt_graph_inverse PRIVATE PhysOpt::physopt)
 
+option(PHYSOPT_CUDA_EXAMPLE "Enable the installed Python SDK CUDA convolution example target" OFF)
+if(PHYSOPT_CUDA_EXAMPLE)
+    find_package(Python 3.10 REQUIRED COMPONENTS Interpreter)
+    add_custom_target(physopt_cuda_example
+        COMMAND "${Python_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/examples/python/fft_backend.py" --device cuda:0
+        VERBATIM)
+endif()
+
 option(PHYSOPT_BUILD_C_API "Build the shared C ABI library and native C client" ON)
 option(PHYSOPT_BUILD_PYTHON "Build the Python extension" OFF)
 if(PHYSOPT_BUILD_C_API OR PHYSOPT_BUILD_PYTHON)

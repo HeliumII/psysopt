@@ -31,15 +31,25 @@ class Convolution:
 
 
 class Imaging:
-    def __init__(self, shape, kernels, weights, slope, threshold):
+    def __init__(self, shape, kernels, weights, slope, threshold, backend="cpu"):
         if len(kernels) != len(weights) or not len(kernels) or not np.all(np.isfinite(weights)) or np.any(np.asarray(weights)<0):
             raise ValueError("one finite nonnegative weight per mode required")
         if not np.isfinite([slope, threshold]).all() or slope <= 0:
             raise ValueError("finite threshold and positive resist slope required")
         self.shape, self.slope, self.threshold = shape, slope, threshold
         self.modes = [(float(w), Convolution(shape,h)) for w,h in zip(weights,kernels)]
+        self.bank = None
+        if backend != "reference":
+            from physopt.backends import ExecutionContext, FFTBank
+            ctx = ExecutionContext(backend)
+            if len({np.shape(h) for h in kernels}) == 1:
+                self.bank = FFTBank(shape,kernels,ctx)
+            elif backend != "cpu":
+                raise ValueError("CUDA imaging currently requires equal kernel shapes")
 
     def fields(self, mask):
+        if self.bank is not None:
+            return self.bank.forward(mask.reshape(self.shape))
         return [k.forward(mask.reshape(self.shape)) for _,k in self.modes]
 
     def images(self, fields):
@@ -53,6 +63,8 @@ class Imaging:
         return sum(2*w*(field.conj()*v).real for (w,_),field,v in zip(self.modes, fields, delta))
 
     def intensity_vjp(self, fields, weight):
+        if self.bank is not None:
+            return self.bank.adjoint(np.stack([2*w*weight*f for (w,_),f in zip(self.modes,fields)])).real
         return sum(2*w*k.adjoint(weight*field).real for (w,k),field in zip(self.modes, fields))
 
     def forward(self, mask):
@@ -136,7 +148,7 @@ def build_problem(s):
     else:
         target, layout = pattern(s["side"]), None
     kernels = [np.asarray(h["real"])+1j*np.asarray(h["imag"]) for h in s["modes"]]
-    imaging = Imaging(target.shape, kernels, s["weights"], s["slope"], s["intensity_threshold"])
+    imaging = Imaging(target.shape, kernels, s["weights"], s["slope"], s["intensity_threshold"],s.get("backend","cpu"))
     initial = (0.25 + 0.45*target).flatten()
     cost = MaskObjective(imaging, target, s["smooth_weight"], s["binary_weight"], layout=layout)
     p = po.Problem(initial, cost.value, cost.gradient, (np.zeros_like(initial), np.ones_like(initial)),

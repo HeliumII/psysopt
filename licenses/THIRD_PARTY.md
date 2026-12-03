@@ -18,3 +18,5 @@ The Python wheel declares NumPy, with optional Matplotlib and gdstk distribution
 PhysOpt’s original implementation is licensed under the Apache License, Version 2.0 (SPDX `Apache-2.0`). See the [project license](../LICENSE).
 
 The optional constrained solver installs SciPy 1.15.3 separately. Its sparse linear algebra and trust-region solver run on the CPU. [SciPy license and bundled components](https://github.com/scipy/scipy/blob/v1.15.3/LICENSE.txt)
+
+The optional CUDA FFT backend uses CuPy 13.6.0 (MIT) and the installed NVIDIA CUDA libraries. These are separate installations. [CuPy license](https://github.com/cupy/cupy/blob/v13.6.0/LICENSE)
