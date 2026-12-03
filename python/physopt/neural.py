@@ -16,10 +16,11 @@ def _shape(shape):
 
 
 class NeuralOperator(CallbackOperator):
-    """Own a frozen PyTorch module. A new instance creates a new model version."""
+    """Freeze a CPU float64 inference module and expose derivatives of its inputs."""
     def __init__(self,module,input_shape,output_shape,*,center=None,scale=None,jvp=True,vjp=True,model_id=None):
         import torch
-        if not isinstance(module,torch.nn.Module): raise TypeError("Expected a PyTorch module")
+        if not isinstance(module, torch.nn.Module):
+            raise TypeError("Expected an nn.Module from the optional neural runtime")
         if any(t.is_complex() for t in (*module.parameters(), *module.buffers())):
             raise TypeError("NeuralOperator expects real model parameters and buffers")
         self.input_shape,self.output_shape=_shape(input_shape),_shape(output_shape)

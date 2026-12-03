@@ -21,4 +21,4 @@ The optional constrained solver installs SciPy 1.15.3 separately. Its sparse lin
 
 The optional CUDA FFT backend uses CuPy 13.6.0 (MIT) and the installed NVIDIA CUDA libraries. These are separate installations. [CuPy license](https://github.com/cupy/cupy/blob/v13.6.0/LICENSE)
 
-The optional neural interface uses an independently installed PyTorch 2.14.1 distribution for inference and automatic differentiation. The MATLAB gateway links a user-installed MATLAB runtime. [PyTorch license and component notices](https://github.com/pytorch/pytorch/blob/v2.14.1/LICENSE)
+The optional `neural` extra installs a separate inference and differentiation runtime. Its distribution includes its license and third-party notices in the `.dist-info/licenses/` directory. The MATLAB gateway links a user-installed MATLAB runtime. [Optional Python dependencies](../pyproject.toml)

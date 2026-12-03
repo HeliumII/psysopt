@@ -91,7 +91,7 @@ To build the optional MATLAB interface, configure CMake with `-DPHYSOPT_BUILD_MA
 
 ## Learned models and planning
 
-Use `physopt.neural.NeuralOperator` to freeze a CPU float64 PyTorch module and expose its input derivatives as a PhysOpt operator. The simulation example trains independent and residual transition models on synthetic cart-pole trajectories and compares their bounded control sequences with a nominal analytic model. The recorded results include held-out prediction error, control costs, deadline misses, input violations and model hashes.
+`physopt.neural.NeuralOperator` wraps a frozen CPU float64 model from the optional `neural` backend. It evaluates the model and computes Jacobian-vector and transpose-Jacobian-vector products with respect to its inputs. The simulation example trains independent and residual transition models on synthetic cart-pole trajectories and compares their bounded control sequences with a nominal analytic model. The recorded results include held-out prediction error, control costs, deadline misses, input violations and model hashes.
 
 ```sh
 python examples/python/cem_quadratic.py
@@ -115,7 +115,7 @@ flowchart LR
 | Windows x64 C++, C ABI and Python | Release builds and installed-package examples verified on CPython 3.10 |
 | CUDA FFT | FP64 forward and adjoint verified on an RTX 2060 SUPER with CuPy 13.6.0 |
 | MATLAB | Synchronous callbacks, gradient verification and IR verified on R2025b for Windows |
-| PyTorch | Frozen CPU float64 models verified with PyTorch 2.14.1 |
+| Optional neural interface | Forward evaluation and input derivatives verified for frozen CPU float64 models on Windows x64 |
 | Linux | Build and runtime verification pending for this candidate |
 
 For a reproducible CPU/GPU comparison, use identical ILT settings and set `backend` to `reference`, `cpu`, or `cuda:0` in the application configuration. The world-model command above fixes the data split, seed, planner budget and simulated plant. These applications are research examples.
