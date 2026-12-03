@@ -69,3 +69,20 @@ python examples/python/hard_constraints.py
 ## FFT backends
 
 The inverse-lithography model shares FFTs across optical modes on the CPU. To run the same FP64 convolution and its adjoint on an NVIDIA GPU, install `.[cuda]` with compatible CUDA 13 libraries and run `python examples/python/fft_backend.py --device cuda:0`. Host-to-device and device-to-host transfers are explicit. The optimization solver runs on the CPU.
+
+## Declarative problems and workflows
+
+Edit the bounds or target in [the quadratic configuration](examples/configs/bounded_quadratic.json) and solve the registered graph without writing a derivative.
+
+```python
+from pathlib import Path
+from physopt.ir import compile_json
+
+problem = compile_json(Path("examples/configs/bounded_quadratic.json").read_text())
+result = problem.solve()
+print(result.x, result.fun)
+```
+
+Run `python examples/workflows/run.py ct --profile measured --output out/ct-flow` for a stage-by-stage reconstruction and independent held-out reprojection. The same command accepts `ilt` and `mpc` with `--profile smoke`. To change the model settings, pass a JSON configuration with `--config`.
+
+To build the optional MATLAB interface, configure CMake with `-DPHYSOPT_BUILD_MATLAB=ON` and `-DMatlab_ROOT_DIR=<installation>`, then build the target `physopt_mex`. In MATLAB, add `interfaces/matlab` and the directory containing the built MEX file to the path, then run [the column-vector example](examples/matlab/bounded_quadratic.m). The optional `physopt.solveIR` wrapper uses the Python SDK selected by MATLAB's `pyenv`.

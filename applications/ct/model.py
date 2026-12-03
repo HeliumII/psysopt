@@ -8,8 +8,8 @@ from . import acquisition
 
 
 class Reconstruction:
-    def __init__(self, settings):
-        geometry, grid, data, truth, source = acquisition.load(settings)
+    def __init__(self, settings, *, acquisition_data=None, view_split=None):
+        geometry, grid, data, truth, source = acquisition.load(settings) if acquisition_data is None else acquisition_data
         self.shape = acquisition.dimensions(grid["shape"], 3, "volume shape")
         self.spacing = acquisition.coordinates(grid["spacing"], 3, "voxel spacing", positive=True)
         center = acquisition.coordinates(grid["center"], 3, "volume center")
@@ -24,6 +24,12 @@ class Reconstruction:
         ids = np.arange(len(data))
         self.heldout = ids[interval-1::interval]
         self.training = np.delete(ids, self.heldout)
+        if view_split is not None:
+            train, held = (np.asarray(a) for a in view_split)
+            if (any(a.ndim != 1 or a.dtype.kind not in "iu" or not a.size for a in (train,held))
+                    or not np.array_equal(np.sort(np.r_[train,held]),ids)):
+                raise ValueError("Expected a disjoint, complete split of projection views")
+            self.training, self.heldout = train.copy(),held.copy()
         self.weight = settings["smooth_weight"]
         if not np.isfinite(self.weight) or self.weight < 0:
             raise ValueError("smooth_weight must be finite and nonnegative")
@@ -82,8 +88,8 @@ class Reconstruction:
         return prediction, quality
 
 
-def build_problem(settings):
-    cost = Reconstruction(settings)
+def build_problem(settings, *, acquisition_data=None, view_split=None):
+    cost = Reconstruction(settings,acquisition_data=acquisition_data,view_split=view_split)
     upper = float(settings["upper_attenuation"])
     start = float(settings["initial_attenuation"])
     if not np.isfinite([start,upper]).all() or not 0 <= start <= upper or upper <= 0:

@@ -75,4 +75,12 @@ if(PHYSOPT_BUILD_PYTHON)
     add_subdirectory(interfaces/python)
 endif()
 
+option(PHYSOPT_BUILD_MATLAB "Build the synchronous MATLAB C ABI gateway" OFF)
+if(PHYSOPT_BUILD_MATLAB)
+    if(NOT PHYSOPT_BUILD_C_API)
+        message(FATAL_ERROR "The MATLAB gateway requires PHYSOPT_BUILD_C_API")
+    endif()
+    add_subdirectory(interfaces/matlab)
+endif()
+
 

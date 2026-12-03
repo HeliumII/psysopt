@@ -1,0 +1,11 @@
+{
+  "schema_version": "0.1",
+  "variables": [{"name":"x","shape":[2],"initial":[1,1],"lower":[0,0],"upper":[2,4]}],
+  "parameters": [{"name":"target","shape":[2],"value":[3,-1]}],
+  "operators": [
+    {"id":"residual","type":"subtract","inputs":["x","target"]},
+    {"id":"loss","type":"weighted_squared_l2","inputs":["residual"],"config":{"weights":[1,2]}}
+  ],
+  "objective":"loss","constraints":[],
+  "solver":{"type":"lbfgsb"},"verification":{"enabled":true}
+}
