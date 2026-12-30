@@ -1,6 +1,10 @@
 # PhysOpt
 
-PhysOpt is a C++17 framework for physics-based optimization with C and Python interfaces. It operates on double-precision CPU vectors. You can represent a forward model as a matrix-free operator, check its derivatives and adjoint, and solve unconstrained or box-constrained problems.
+PhysOpt is an operator-based framework for constrained optimization and inverse problems in physical systems, with built-in derivative verification and adjoint computation.
+
+The C++17 core works with double-precision CPU vectors and provides C and Python interfaces. You can define a matrix-free forward model, check its derivatives, and solve problems with variable bounds, equalities, or inequalities.
+
+In the [CT reconstruction example](applications/ct/model.py), the forward operator predicts projections from a candidate volume. Its adjoint maps the difference between predicted and measured projections back to the voxels. The solver uses this information to update the volume while keeping each attenuation coefficient within its bounds.
 
 ## Start with Python
 
